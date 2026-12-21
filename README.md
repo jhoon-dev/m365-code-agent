@@ -1,6 +1,6 @@
 # M365 Code Agent
 
-**English** | [한국어](https://github.com/jhoon-dev/m365-code-agent/blob/main/README.ko.md)
+**English** | [Korean](https://github.com/jhoon-dev/m365-code-agent/blob/main/README.ko.md)
 
 **Experimental preview · Unofficial · Windows + Microsoft Edge**
 
@@ -8,7 +8,12 @@ An independent VS Code coding agent that uses your signed-in Microsoft 365 Copil
 
 This project is not affiliated with, endorsed by, or supported by Microsoft. You need an eligible Microsoft 365 Copilot account and browser automation to be allowed in your environment. Successful tests with one account and example projects do not establish compatibility with every account, login flow or security policy.
 
-## What's new in 0.17.1
+## What's new in 0.17.2
+
+- Format conversation history dates and structured answer headings in the selected interface language.
+- Match the English guides and sidebar screenshot to the English interface.
+
+### Included improvements from 0.17.1
 
 - Use account- and environment-neutral wording throughout the interface, Settings, connection diagnostics and guides.
 
@@ -37,10 +42,10 @@ Code, conversation context and tool results needed for a task are sent to the si
 
 ## Install and connect
 
-1. Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=jhoon-dev.m365-code-agent), or use **Extensions → … → Install from VSIX…** with `m365-code-agent-0.17.1.vsix` from a [GitHub release](https://github.com/jhoon-dev/m365-code-agent/releases).
-2. Open a local project and click the **M365 Agent** icon in the left Activity Bar or the editor title toolbar. The command `M365 Agent: 열기` also opens/restores this view in the secondary sidebar.
-3. Click **연결** (Connect) below the input. The **M365 Copilot 브라우저** editor tab displays the actual automated Edge page.
-4. Complete your account sign-in and MFA yourself, then open the Copilot chat page. Use **외부 브라우저로 전환** (Switch to external browser) if native authentication windows are needed.
+1. Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=jhoon-dev.m365-code-agent), or use **Extensions → … → Install from VSIX…** with `m365-code-agent-0.17.2.vsix` from a [GitHub release](https://github.com/jhoon-dev/m365-code-agent/releases).
+2. Open a local project and click the **M365 Agent** icon in the left Activity Bar or the editor title toolbar. The command `M365 Agent: Open` also opens/restores this view in the secondary sidebar.
+3. Click **Connect** below the input. The **M365 Copilot browser** editor tab displays the actual automated Edge page.
+4. Complete your account sign-in and MFA yourself, then open the Copilot chat page. Use **Switch to external browser** if native authentication windows are needed.
 5. Enter a request in VS Code and press Enter or the send arrow. Shift+Enter inserts a newline. Subsequent submission and response collection are automatic.
 
 Requires Windows, VS Code 1.106+ and Microsoft Edge. No separate Python or Node.js installation is needed to run the extension, although your project's build/test commands need their own runtimes. Remote WSL/SSH/container workspaces are outside this release's scope. In a multi-root workspace, select one local project folder.
@@ -51,7 +56,7 @@ The extension does not import your normal Edge profile or passwords. The Webview
 
 The default `m365Agent.language` setting is `auto`. It uses the operating-system locale reported by VS Code: Korean (`ko`, including `ko-KR`) selects Korean; other languages select English. If that desktop locale hint is unavailable, it uses the runtime platform locale.
 
-Choose **⋯ → Language settings** in the sidebar, or search for `m365Agent.language` in VS Code Settings. Select `auto`, `en` (English), or `ko` (한국어). Sidebar, browser and response panels update immediately while keeping your draft, conversation, attachments and pending approval. Existing conversation text is preserved. The setting is a user preference and cannot be overridden by a project.
+Choose **⋯ → Language settings** in the sidebar, or search for `m365Agent.language` in VS Code Settings. Select `auto`, `en` (English), or `ko` (Korean). Sidebar, browser and response panels update immediately while keeping your draft, conversation, attachments and pending approval. Existing conversation text is preserved. The setting is a user preference and cannot be overridden by a project.
 
 VS Code owns command/menu names and Settings descriptions, so those use its display language through the extension's English/Korean translation files. Changing the extension preference does not change VS Code's language. Model answers continue to follow your request, independently of interface language.
 
@@ -111,16 +116,16 @@ These results do not establish compatibility with the default Agent's full tool 
 The existing M365 Agent view remains available without enabling the model provider. Use the same input for explanations, plans, reviews and edits. `/ask`, `/plan` and `/review` are read-only; `/agent` explicitly allows ordinary Agent tools without forcing a file change. `/test` is a testing shortcut. Language heuristics are imperfect; default approvals remain in force.
 
 - A request can wait up to ten minutes for login/composer readiness. It resumes once ready. Input may be re-entered only after a confirmed pre-submit reset; an already-clicked send is never automatically clicked again. Failed requests return to the VS Code input without replacing a newer draft.
-- **모델 불러오기** (Load models) reads the account's visible web menu. It does not invent models or bypass license restrictions. Use the current web model if no compatible menu is found.
-- **＋ 파일** selects up to five workspace files. **이미지·문서·동영상** opens a local file picker, including files outside the workspace. Images, PDF, Word and Excel files use Copilot's native upload UI; ordinary workspace text keeps the existing text-context behavior. **현재 파일** includes the current editor/selection. Initial inspection also searches relevant paths/code and reads up to four ranges at the default budget, fewer at smaller budgets. It does not claim to inspect the whole project.
-- **프로젝트 점검** (Project check) tests local reads and creates/reads/removes only a temporary `.m365-agent-check-<id>.tmp` in the project root, without contacting M365 or changing source files. It does not prove every file is writable.
+- **Load models** reads the account's visible web menu. It does not invent models or bypass license restrictions. Use the current web model if no compatible menu is found.
+- **＋ Files** selects up to five workspace files. **Images · Documents · Video** opens a local file picker, including files outside the workspace. Images, PDF, Word and Excel files use Copilot's native upload UI; ordinary workspace text keeps the existing text-context behavior. **Current file** includes the current editor/selection. Initial inspection also searches relevant paths/code and reads up to four ranges at the default budget, fewer at smaller budgets. It does not claim to inspect the whole project.
+- **Check project** tests local reads and creates/reads/removes only a temporary `.m365-agent-check-<id>.tmp` in the project root, without contacting M365 or changing source files. It does not prove every file is writable.
 - Local history retains the latest 20 conversations per workspace. Search, rename and delete affect local records only, with deletion confirmation. Project files and web originals remain. History switching/new Chat reuses the tab and refuses to overwrite a web draft or interrupt ongoing generation.
-- Local conversations map to their web URLs. While the view is visible and idle, current rendered web messages synchronize every five seconds; **웹 대화 동기화** triggers this manually. Imported JSON never executes file/command actions. Old in-flight sync cannot override a newer history selection or task.
+- Local conversations map to their web URLs. While the view is visible and idle, current rendered web messages synchronize every five seconds. **Sync web conversation** triggers this manually. Imported JSON never executes file/command actions. Old in-flight sync cannot override a newer history selection or task.
 - Synchronization is limited to messages rendered in the connected tab. It does not download every web conversation, upload all old local history or propagate deletions. Web virtualization may omit older messages.
 
 ### Images, documents and video analysis
 
-Select **이미지·문서·동영상**, choose files and ask, for example, “Compare the spreadsheet with the PDF” or “Explain the error visible in this recording.” Supported native uploads include PNG/JPEG/GIF/BMP/WebP images, PDF, Word (`.doc`, `.docx`) and Excel (`.xls`, `.xlsx`). Copilot must accept the selected format in your account. Its [supported-format guidance](https://support.microsoft.com/en-us/microsoft-365-copilot/file-formats-supported-by-microsoft-365-copilot) and account permissions still apply. An upload failure stops the request instead of silently asking without the file.
+Select **Images · Documents · Video**, choose files and ask, for example, “Compare the spreadsheet with the PDF” or “Explain the error visible in this recording.” Supported native uploads include PNG/JPEG/GIF/BMP/WebP images, PDF, Word (`.doc`, `.docx`) and Excel (`.xls`, `.xlsx`). Copilot must accept the selected format in your account. Its [supported-format guidance](https://support.microsoft.com/en-us/microsoft-365-copilot/file-formats-supported-by-microsoft-365-copilot) and account permissions still apply. An upload failure stops the request instead of silently asking without the file.
 
 **Live VS Code check (November 19, 2026, VS Code 1.147.0):** the installed 0.16.0 VSIX was exercised through the actual sidebar file chooser and Run button against one signed-in Copilot account. Synthetic image/PDF and Word/Excel pairs returned their file-only markers, PDF total 43, Word budget difference 200 and Excel total 87. A synthetic video returned the correct red/FIRST, green/MIDDLE and blue/LAST samples at 0.967, 2.9 and 4.833 seconds, with audio and unsampled-scene limitations. Both upload confirmation and the rendered sidebar answers were checked. This does not establish support for every account, policy, codec or file size.
 
@@ -134,11 +139,11 @@ If an interrupted upload leaves a pending draft, clear its attachments and refre
 
 `m365Agent.browserView=editor` displays the actual Playwright page in a VS Code Webview with mouse, scrolling, keyboard and Korean IME support. Input is locked during automated submission/collection/model-menu actions and allowed while waiting for login. A tab selector can show login popups from the same dedicated browser.
 
-Closing the browser editor does not stop automation. Use **⋯ → Copilot 브라우저 열기** to reopen it. Switching to an external browser stops the task and restores its request to the input; log in and resend. For a persistent external window, set `browserView` to `external` and reload. Native passkey/certificate/password-manager flows may require that mode.
+Closing the browser editor does not stop automation. Use **⋯ → Open Copilot browser** to reopen it. Switching to an external browser stops the task and restores its request to the input; log in and resend. For a persistent external window, set `browserView` to `external` and reload. Native passkey/certificate/password-manager flows may require that mode.
 
 The browser view is not an iframe or the experimental BrowserTab API. Frames stay in memory; it does not save screen files, extract cookies/tokens or change web security headers. Capture pauses when hidden, and displayed URLs omit authentication query/fragment data.
 
-Answers support Markdown, code copying and adjustable 12–18px text/wrapping. **크게 보기** opens a reusable read-only answer editor without creating project files. Tool/system activity collapses into groups, failed tools expand and review cards remain visible. New events preserve scroll while reading an older answer. HTML and remote images in answers are not executed/loaded.
+Answers support Markdown, code copying and adjustable 12–18px text/wrapping. **Open wider view** opens a reusable read-only answer editor without creating project files. Tool/system activity collapses into groups, failed tools expand and review cards remain visible. New events preserve scroll while reading an older answer. HTML and remote images in answers are not executed/loaded.
 
 Recognized outcome/summary project-report objects embedded in answer text are displayed as readable sections rather than raw JSON, including in saved history. Stored originals remain unchanged; explicit JSON output requests and fenced examples retain their format. Copy and the wide reader use the same displayed text. This is presentation only and never executes report fields as file/tool actions.
 
@@ -146,7 +151,7 @@ Recognized outcome/summary project-report objects embedded in answer text are di
 
 File tools run in the extension host, not inside the Copilot website. Read source and tool observations enter web prompts; the website receives no direct workspace access.
 
-- **변경 승인** (Review changes) is on by default. Open each file's VS Code diff, then apply or reject. Turning review off automatically applies validated ordinary-file edits, while deletion, execution-config changes and commands still require review/approval.
+- **Review changes** is on by default. Open each file's VS Code diff, then apply or reject. Turning review off automatically applies validated ordinary-file edits, while deletion, execution-config changes and commands still require review/approval.
 - Execution/build/CI configuration, setup hooks and shell scripts remain reviewable by default, including `package.json`, `*.config.*`, test initialization, Python test configuration, wrappers and `.cargo/` files. This is not a complete prompt-injection defense.
 - Create/full-replace/partial-edit/delete operations are supported. Whole-file replacement requires a complete read. Paged `read_file` ranges use `startLine`, `startColumn`, `lineCount` and continuation coordinates. Partial edits require a unique `oldText` in a previously read range with the current hash. Stale hashes, unread ranges, duplicate anchors and overlapping edits are rejected.
 - Unsaved user changes are not overwritten. Results arriving after Stop are not applied; changes already saved remain. Completion reports the actual applied-file count, including zero; a prose claim is not proof of an edit.
@@ -154,9 +159,9 @@ File tools run in the extension host, not inside the Copilot website. Read sourc
 - Default command execution shows the exact command and working directory and requires approval every time. It runs with your user privileges, without a sandbox, and can affect paths outside the project. Commands have a 120-second timeout, cancellation and bounded output. The **M365 Code Agent** output channel shows actual command output.
 - Commands run in a background shell: `ComSpec` (normally `cmd.exe`) on Windows, `/bin/sh` elsewhere. They do not inherit a selected VS Code terminal's PowerShell, virtual environment or current directory. Explicitly invoke another installed interpreter when needed.
 
-**승인 없이 진행** (Proceed without approval) is a separate, explicitly selected option, off by default. It automatically approves file changes, execution-config review and terminal commands for that task. File-tool path, secret-name, hash, range, dirty-file and read-only checks remain. Shell commands are outside those protections and undo, including commands invoked by changed configuration. File-tool deletion guidance does not forcibly block shell deletion commands.
+**Proceed without approval** is a separate, explicitly selected option, off by default. It automatically approves file changes, execution-config review and terminal commands for that task. File-tool path, secret-name, hash, range, dirty-file and read-only checks remain. Shell commands are outside those protections and undo, including commands invoked by changed configuration. File-tool deletion guidance does not forcibly block shell deletion commands.
 
-**요청 횟수 무제한** (Unlimited requests) independently removes the extension's round-count ceiling for that task. The normal default is 100 requests, configurable up to 500. Both options are frozen at task start and remain visible when controls collapse. Unlimited requests do not remove approval, repetition detection, Stop, completion/error termination or file validation. They do not change M365 limits or authentication.
+**Unlimited requests** independently removes the extension's round-count ceiling for that task. The normal default is 100 requests, configurable up to 500. Both options are frozen at task start and remain visible when controls collapse. Unlimited requests do not remove approval, repetition detection, Stop, completion/error termination or file validation. They do not change M365 limits or authentication.
 
 The extension excludes common generated/dependency/virtual-environment paths, `.git`, `.env*`, keys/certificates, `.npmrc`/`.netrc`, credential/state names and root `.gitignore`/`.m365agentignore` rules. Links/junctions and paths outside the selected project are refused by file tools. Text reads default to 16MB, configurable to 128MB. A change batch allows up to 30 operations and 512KB of proposed content; partial edits count replacement strings rather than the entire source file. UTF-8 and BOM-marked UTF-16 are supported, with open-editor text available for other encodings.
 
@@ -166,7 +171,7 @@ Failed proposals trigger targeted rereads and correction using real hashes. Task
 
 Text, binary and empty files are supported. `file_info` checks file bytes/hash; `folder_info` records a full checked tree/hash. Passing a folder to `file_info` does not authorize deletion.
 
-Deletion is marked **D · 삭제** in review cards. Dirty/changed files, ignored or secret paths and links are refused. A folder permits up to 1,000 entries including its root; one excluded entry/link rejects the whole operation. Deleted-byte backups are bounded to 32MB per batch, and per-file size limits still apply.
+Deletion is marked **D · Delete** in review cards. Dirty/changed files, ignored or secret paths and links are refused. A folder permits up to 1,000 entries including its root; one excluded entry/link rejects the whole operation. Deleted-byte backups are bounded to 32MB per batch, and per-file size limits still apply.
 
 Folder removal deletes only checked files and then known empty directories; it is not an unrestricted recursive delete. Changed trees or newly added files stop removal. After a partially applied batch, Undo reverses verified creations and edits and restores deleted files and missing directories in one step. It preserves files added by the user and refuses to overwrite recreated paths. A partially failed VS Code operation retains the recovery record and stops the task. Terminal deletions are outside this mechanism.
 
@@ -174,7 +179,7 @@ Folder removal deletes only checked files and then known empty directories; it i
 
 Select code, right-click **M365 Agent**, then choose explanation, review or an edit instruction. Explanation/review are read-only; canceling the edit instruction submits nothing. The same commands appear in the command palette.
 
-For an error/warning, use the lightbulb or `Ctrl+.` and select **M365 Agent로 수정안 요청: …**. This captures the chosen diagnostic's message, source, code, position and surrounding code. Merely opening the menu performs no request or edit, and the action is not a preferred automatic fix.
+For an error or warning, use the lightbulb or `Ctrl+.` and select **Request a fix with M365 Agent**, followed by the diagnostic message. This captures the chosen diagnostic's message, source, code, position and surrounding code. Merely opening the menu performs no request or edit, and the action is not a preferred automatic fix.
 
 Editor requests begin with the target file; related files can be retrieved using tools. Edit/quick-fix requests force change review on, automatic approval off and round limits on, independently of the next sidebar request's options. The existing draft/options are preserved. Proposed changes enter ordinary diff review and undo.
 
@@ -185,7 +190,7 @@ The document version, selection and diagnostic are captured at invocation. Chang
 Uses MCP-tagged tools already exposed by VS Code's Language Model Tools API, without importing server credentials/configuration or starting another MCP client. Host server trust, authentication and extra confirmations apply.
 
 1. Connect and start a trusted MCP server with read-only credentials in VS Code.
-2. Choose **⋯ → 조회용 MCP 도구 선택** (Select lookup MCP tools), or the corresponding command. Only explicitly selected tools are offered; selection is stored locally per workspace and cannot be enabled by a model response/project settings file.
+2. Choose **⋯ → Select lookup MCP tools**, or the corresponding command. Only explicitly selected tools are offered. Selection is stored locally per workspace and cannot be enabled by a model response/project settings file.
 3. Request an Agent task using those tools. `/ask`, `/plan` and `/review` retain their read-only restrictions and do not invoke MCP.
 4. Review the exact tool name/JSON arguments and approve **each** call. Webview automatic approval does not bypass MCP approval. Rejecting or stopping prevents unstarted calls and sends cancellation to started calls.
 
@@ -234,7 +239,7 @@ An existing Code Assistant web URL can be set in `m365Agent.copilotUrl`; ordinar
 
 For provider context errors, start a **new Chat** first. If its first request fails, reduce tools/attachments or choose a supported limit. Do not infer a token-context size from a character limit. Increasing the setting cannot expand a smaller web input.
 
-**⋯ → 연결 진단** (Connection diagnostics) works even if the browser never opens. The **M365 Code Agent** output channel reports versions, selected channel/view, standard browser-install detection, a temporary profile write probe, failure stage and recent send state without relaunching the browser. Reported storage paths and URL query/fragment values are redacted.
+**⋯ → Connection diagnostics** works even if the browser never opens. The **M365 Code Agent** output channel reports versions, selected channel/view, standard browser-install detection, a temporary profile write probe, failure stage and recent send state without relaunching the browser. Reported storage paths and URL query/fragment values are redacted.
 
 - `PROFILE_ACCESS_FAILED`: check extension-storage permissions and disk space.
 - `BROWSER_NOT_FOUND`: check the selected browser installation. `PROFILE_IN_USE`: close another extension connection using that dedicated profile.
@@ -273,6 +278,6 @@ npm run clean:test-output -- --apply --keep=3 --older-than-hours=24
 
 Only completed older `.test-output/integration-*` runs with verified ownership are candidates. The newest three, runs younger than 24 hours, active runs and unknown/link/junction paths are retained. Each candidate is revalidated before removal. Project code, release files, Copilot login profiles and parent-directory browser records are outside the cleanup scope. Fixtures use canonical OS temporary paths and test Windows drive-letter casing and ownership changes.
 
-Packaging rejects test outputs, browser profiles, credential paths and tracked test profiles. Source ZIPs are generated from `git archive`, not by compressing the working folder. Release documentation defaults to English; [한국어 README](https://github.com/jhoon-dev/m365-code-agent/blob/main/README.ko.md) and [Korean installation guide](INSTALL.ko.txt) are also available.
+Packaging rejects test outputs, browser profiles, credential paths and tracked test profiles. Source ZIPs are generated from `git archive`, not by compressing the working folder. Korean release documentation is available in the [Korean README](https://github.com/jhoon-dev/m365-code-agent/blob/main/README.ko.md) and [Korean installation guide](INSTALL.ko.txt).
 
 References: [Playwright persistent contexts](https://playwright.dev/docs/api/class-browsertype#browser-type-launch-persistent-context), [VS Code Webviews](https://code.visualstudio.com/api/extension-guides/webview), [VSIX packaging and publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension).

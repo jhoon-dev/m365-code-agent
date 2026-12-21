@@ -3,6 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { formatAnswer } = require('../src/answer-format');
 const { decorate, decorateHistory } = require('../src/markdown');
+const { setLanguage } = require('../src/localization');
 const report = require('./fixtures/structured-answer.json');
 const raw = JSON.stringify(report);
 
@@ -23,6 +24,7 @@ test('saved history is formatted without modifying stored messages and explicit 
   const rendered = decorateHistory(events);
   assert.notEqual(rendered[1].text, raw);
   assert.equal(rendered[3].text, raw);
+  assert.equal(rendered[3].structuredAnswer, undefined);
   assert.deepEqual(events, original);
   assert.notEqual(formatAnswer(raw, 'package.json을 분석해줘'), raw, 'a filename is not a JSON output request');
   for (const request of ['Output JSON only', 'JSON 형식으로 응답해줘', 'Return JSONL']) assert.equal(formatAnswer(raw, request), raw);
@@ -42,10 +44,30 @@ test('action envelopes are never unwrapped, unknown report fields are visible da
   const unknown = { details: { command: 'never execute this', extra: '```\n<script>danger()</script>' } };
   const result = decorate({ type: 'message', role: 'assistant', text: JSON.stringify({ outcome: 'blocked', summary: '<script>danger()</script>', ...unknown }) });
   assert.ok(result.text.includes('never execute this'));
-  assert.ok(result.text.includes('## Additional information'));
+  assert.ok(result.text.includes('## 추가 정보'));
   assert.ok(!result.html.includes('<script>'));
   assert.ok(result.html.includes('&lt;script&gt;'));
-  const english = formatAnswer(JSON.stringify({ outcome: 'no_changes', summary: 'Project analysis', requirements: ['Windows'] }));
-  assert.ok(english.includes('## Requirements'));
-  assert.ok(!english.includes('실행 환경'));
+});
+
+test('structured answer headings follow the interface language and preserve the model text', () => {
+  const summary = 'Project analysis for 환경.js';
+  const text = JSON.stringify({ ...report, outcome: 'no_changes', summary, details: '추가 설명' });
+  const event = { type: 'message', role: 'assistant', text };
+  setLanguage('en');
+  try {
+    const [english] = decorateHistory([event]);
+    assert.ok(english.text.startsWith(summary));
+    assert.match(english.text, /\*\*Response status:\*\* No changes proposed/);
+    for (const heading of ['Project structure', 'Entry points', 'Execution', 'Requirements', 'Main commands', 'Notes', 'Additional information']) {
+      assert.ok(english.text.includes(`## ${heading}\n`));
+    }
+    assert.ok(english.text.includes('추가 설명'));
+    assert.equal(english.structuredAnswer, text);
+  } finally {
+    setLanguage('ko');
+  }
+  const [korean] = decorateHistory([event]);
+  assert.ok(korean.text.startsWith(summary));
+  assert.match(korean.text, /\*\*응답 상태:\*\* 변경 제안 없음/);
+  assert.match(korean.text, /## 실행 환경/);
 });

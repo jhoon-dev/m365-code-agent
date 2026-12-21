@@ -2,6 +2,7 @@
 const { t, getLanguage, localizationScripts } = require('./localization');
 const { randomBytes } = require('node:crypto');
 const { renderMarkdown } = require('./markdown');
+const { formatAnswer } = require('./answer-format');
 
 function renderResponse({ text, nonce, cspSource, resource }) {
   return `<!doctype html>
@@ -55,6 +56,7 @@ class ResponsePanel {
         if (this.panel === panel) {
           this.panel = null;
           this.text = '';
+          this.structuredAnswer = undefined;
         }
       });
       panel.webview.onDidReceiveMessage((value) => {
@@ -67,7 +69,8 @@ class ResponsePanel {
       });
     } else this.panel.reveal(undefined, preserveFocus);
     this.panel.title = t('M365 Copilot · 답변');
-    this.text = message.text;
+    this.structuredAnswer = message.structured === true ? message.text : undefined;
+    this.text = this.structuredAnswer === undefined ? message.text : formatAnswer(this.structuredAnswer);
     this.settings = {
       readingSize: Number.isFinite(message.readingSize)
         ? Math.min(18, Math.max(12, message.readingSize))
@@ -87,9 +90,18 @@ class ResponsePanel {
     this.panel?.dispose();
     this.panel = null;
     this.text = '';
+    this.structuredAnswer = undefined;
   }
   refreshLanguage() {
-    if (this.panel) this.show({ text: this.text, ...this.settings }, true);
+    if (this.panel)
+      this.show(
+        {
+          text: this.structuredAnswer ?? this.text,
+          structured: this.structuredAnswer !== undefined,
+          ...this.settings,
+        },
+        true,
+      );
   }
 }
 module.exports = { ResponsePanel, renderResponse };

@@ -1,5 +1,5 @@
 'use strict';
-const { t } = require('./localization');
+const { getLanguage, t } = require('./localization');
 const crypto = require('node:crypto');
 const { validateCopilotUrl } = require('./browser');
 const { conversationUrl, mergeHistory } = require('./web-history');
@@ -93,7 +93,7 @@ class ConversationController {
           await this.vscode.window.showQuickPick(
             this.summaries().map((item) => ({
               label: item.title,
-              description: new Date(item.updated).toLocaleString(),
+              description: new Date(item.updated).toLocaleString(getLanguage()),
               id: item.id,
             })),
             { placeHolder: t('이어서 작업할 대화') },

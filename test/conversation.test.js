@@ -7,6 +7,28 @@ const { conversationUrl, historyMessages, mergeHistory } = require('../src/web-h
 const { renderMarkdown } = require('../src/markdown');
 const { CopilotBrowser } = require('../src/browser');
 const { ConversationController } = require('../src/conversations');
+const { setLanguage } = require('../src/localization');
+
+test('history picker formats dates using the interface language', async () => {
+  const updated = new Date(2026, 0, 15, 13, 30);
+  const host = {
+    sessions: [{ id: 'sample', title: 'Conversation', updated: updated.getTime(), events: [], customTitle: 'Conversation' }],
+    post() {},
+  };
+  let description;
+  const controller = new ConversationController(host, {
+    window: { showQuickPick(items) { description = items[0].description; } },
+  });
+  try {
+    for (const language of ['en', 'ko']) {
+      setLanguage(language);
+      await controller.showHistory();
+      assert.equal(description, updated.toLocaleString(language));
+    }
+  } finally {
+    setLanguage('ko');
+  }
+});
 
 test('equivalent JSON widgets are deduplicated without hiding distinct edits', () => {
   const file = { path: 'a.js', action: 'edit', baseHash: 'abc', edits: [{ oldText: 'one', newText: 'two' }] };

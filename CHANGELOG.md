@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.2
+
+- Use the extension language for conversation history dates and structured answer headings, including in the wide response editor.
+- Update English guides to use the English interface labels and refresh the sidebar screenshot.
+
 ## 0.17.1
 
 - Use account- and environment-neutral wording in English and Korean interfaces, Settings, connection diagnostics and documentation.
@@ -129,7 +134,7 @@
 
 ## 0.10.0
 
-- Keep the default 100-request safety ceiling and add a separate, default-off **요청 횟수 무제한** option. Capture and lock the selected limit policy per task; retain it in VS Code view state.
+- Keep the default 100-request safety ceiling and add a separate, default-off **Unlimited requests** option. Capture and lock the selected limit policy per task and retain it in VS Code view state.
 - Make unlimited requests independent of automatic approval, supporting all four combinations. Neither option grants the other.
 - Show the current request count with an unlimited label in progress/status and show the selected mode while options are collapsed. Serialize unlimited limits as null with an explicit flag in model progress.
 - Retain repeated-work detection, stop, completion/error handling, read-only modes and file validation. Verify more than 100 progressing rounds, repetition termination, cancellation, UI persistence and real VS Code approval isolation.
@@ -138,7 +143,7 @@
 
 - Raise the default per-task request safety ceiling to 100 (configurable up to 500); retain explicitly configured limits and stop unchanged work before the ceiling.
 - Detect repeated identical command outcomes without caching executions. A source change permits the same test command to count as new evidence. Reject identical-content proposals instead of reporting them as applied progress.
-- Add an explicit, default-off **승인 없이 진행** option covering file changes, execution settings and terminal commands. Capture the policy per submitted task, show it even when options are collapsed, and lock it while running.
+- Add an explicit, default-off **Proceed without approval** option covering file changes, execution settings and terminal commands. Capture the policy per submitted task, show it even when options are collapsed, and lock it while running.
 - Preserve path/secret/read/hash/dirty-file protections, read-only tasks, stop, diffs and file undo. Model replies cannot grant automatic approval. Normal change/command reviews remain the default.
 - Record automatic file/command approvals and verify real execution-setting writes and terminal commands without prompts, followed by normal approval on the next request.
 

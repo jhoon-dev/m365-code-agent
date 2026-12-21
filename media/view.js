@@ -217,7 +217,8 @@ function message(event) {
     expand.addEventListener('click', () =>
       api.postMessage({
         type: 'openResponse',
-        text: event.text,
+        text: event.structuredAnswer ?? event.text,
+        structured: event.structuredAnswer !== undefined,
         readingSize,
         wrapCode: el('wrapCode').checked,
       }),

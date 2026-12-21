@@ -10,7 +10,12 @@ function renderMarkdown(text) {
 function decorate(event, request = '') {
   if (event.type !== 'message' || event.role !== 'assistant') return event;
   const text = formatAnswer(event.text, request);
-  return { ...event, text, html: renderMarkdown(text) };
+  return {
+    ...event,
+    text,
+    structuredAnswer: text === event.text ? undefined : event.text,
+    html: renderMarkdown(text),
+  };
 }
 function decorateHistory(events) {
   let request = '';

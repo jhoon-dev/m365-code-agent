@@ -1,4 +1,4 @@
-M365 Code Agent 0.17.1 - Installation and use
+M365 Code Agent 0.17.2 - Installation and use
 ==========================================
 
 English is the default release language. For Korean, see INSTALL.ko.txt and
@@ -30,16 +30,16 @@ outside this release's scope.
 Install and use the existing M365 Agent chat
 ------------------------------------------
 1. Open VS Code Extensions, choose ... > Install from VSIX..., and select
-   m365-code-agent-0.17.1.vsix. Reload VS Code if prompted.
+   m365-code-agent-0.17.2.vsix. Reload VS Code if prompted.
    Marketplace: https://marketplace.visualstudio.com/items?itemName=jhoon-dev.m365-code-agent
 2. Open the local project you want to work on.
 3. Click M365 Agent in the left Activity Bar or editor title toolbar. If an older layout remains, run
-   "M365 Agent: 열기" from the command palette.
-4. Click "연결" (Connect) below the input. The M365 Copilot browser editor shows
+   "M365 Agent: Open" from the command palette.
+4. Click "Connect" below the input. The M365 Copilot browser editor shows
    the actual automated Edge page.
 5. Complete login and MFA yourself, then open Copilot chat. For native certificate,
    passkey or other external authentication windows, switch to external browser
-   mode using "외부 브라우저로 전환". Switching stops the task and restores the
+   mode using "Switch to external browser". Switching stops the task and restores the
    request to the input so it can be resent after login.
 6. Enter a request in VS Code and press Enter or the send arrow. Shift+Enter adds
    a newline. Later input, submission and response collection are automatic.
@@ -49,8 +49,8 @@ Example: Remove src/legacy.js and update its imports.
 
 Images, PDF, Word, Excel and videos (M365 Agent sidebar)
 ------------------------------------------------------
-Choose "이미지·문서·동영상" to select local files, including files outside the
-project, and ask for an analysis. The existing "+ 파일" workspace picker also
+Choose "Images · Documents · Video" to select local files, including files outside
+the project, and ask for an analysis. The "＋ Files" workspace picker also
 recognizes supported document/media extensions. Images and PDF/Word/Excel files
 are uploaded through the signed-in Copilot website; ordinary workspace text
 uses the existing text-context path. An upload failure stops the request.
@@ -80,7 +80,7 @@ requests are restored without replacing a newer draft.
 Default browser display is m365Agent.browserView=editor. It supports clicking,
 scrolling, text and Korean IME; direct input is locked during automated actions.
 Use external mode if necessary. Closing the browser editor does not stop the
-task; ... > Copilot 브라우저 열기 reopens it.
+task. Use ... > Open Copilot browser to reopen it.
 
 Optional VS Code model provider - disabled by default
 -----------------------------------------------------
@@ -143,19 +143,19 @@ Use the error/warning lightbulb or Ctrl+. for a diagnostic-specific fix request.
 Edit/quick-fix requests always enter review with automatic approval disabled.
 Changed documents/diagnostics require a fresh request; save dirty files first.
 
-Default "변경 승인" means change review: inspect file diffs and apply/reject.
+"Review changes" is on by default. Inspect file diffs, then apply or reject them.
 Turning this off auto-applies validated ordinary edits, but deletion, execution
 configuration and commands still require review. File tools reject stale hashes,
 unread/overlapping edits, dirty files, excluded paths and links/junctions.
 
-"승인 없이 진행" (Proceed without approval) is a SEPARATE option, off by default.
+"Proceed without approval" is a separate option, off by default.
 It also skips execution-config review and command approval for that task. File
 validation and read-only restrictions remain. Shell commands run as your user,
 can affect paths outside the project and are outside file-tool protections/undo.
 Commands time out after 120 seconds and need the project's own installed tools.
 They do not inherit a selected VS Code terminal's shell/virtual environment.
 
-"요청 횟수 무제한" (Unlimited requests) independently removes the normal 100-round
+"Unlimited requests" independently removes the normal 100-round
 extension ceiling. It does not remove approval, file checks, Stop or repetition
 detection. Task options are frozen at start and stay visible when collapsed.
 
@@ -180,7 +180,7 @@ are available. Project check tests root reads/temporary writes without M365.
 
 Troubleshooting and data handling
 --------------------------------
-Use ... > 연결 진단 (Connection diagnostics), even if the browser never opens.
+Use ... > Connection diagnostics, even if the browser never opens.
 Inspect failure stage/code in the M365 Code Agent output channel. Check browser
 installation, profile access, ordinary M365 access and proxy/certificate
 policy. Configure composer/send/response selectors only if automatic detection

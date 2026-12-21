@@ -7,6 +7,7 @@ const { chromium } = require('playwright-core');
 const { renderWebview } = require('../src/view');
 const { renderResponse, ResponsePanel } = require('../src/response-panel');
 const { decorate } = require('../src/markdown');
+const { setLanguage } = require('../src/localization');
 const structuredAnswer = require('./fixtures/structured-answer.json');
 const root = path.resolve(__dirname, '..');
 const theme = ':root{--vscode-foreground:#ddd;--vscode-editor-background:#1e1e1e;--vscode-sideBar-background:#181818;--vscode-input-background:#252526;--vscode-input-foreground:#ddd;--vscode-descriptionForeground:#aaa;--vscode-panel-border:#393939;--vscode-focusBorder:#569cd6;--vscode-button-background:#0078d4;--vscode-button-foreground:#fff;--vscode-button-secondaryBackground:#333;--vscode-button-secondaryForeground:#ddd;--vscode-errorForeground:#f88;--vscode-font-family:Segoe UI,sans-serif;--vscode-editor-font-family:Consolas,monospace;--vscode-textLink-foreground:#79b8ff}';
@@ -38,7 +39,8 @@ test('structured analysis reads as sections in the real chat and uses the same t
   assert.equal(copied.text, answer.text);
   await page.getByRole('button', { name: '크게 보기', exact: true }).click();
   const expanded = await page.evaluate(() => window.sent.find(item => item.type === 'openResponse'));
-  assert.equal(expanded.text, answer.text);
+  assert.equal(expanded.text, original);
+  assert.equal(expanded.structured, true);
   assert.equal(original, JSON.stringify(structuredAnswer));
   await fs.mkdir(path.join(root, '.test-output'), { recursive: true });
   await page.locator('#messages').evaluate(node => { node.scrollTop = 0; });
@@ -126,6 +128,18 @@ test('response panel reuses one read-only editor and routes clipboard acknowledg
   reader.show({ text: 'First' }); reader.show({ text: 'Second', readingSize: 16, wrapCode: false });
   assert.equal(panels, 1); receive({ type: 'ready' }); assert.deepEqual(posted.at(-1), { type: 'readingSettings', readingSize: 16, wrapCode: false });
   receive({ type: 'copyResponse', id: 'copy' }); assert.equal(copied[0].value.text, 'Second'); assert.equal(copied[0].target, panel.webview);
+  reader.show({ text: JSON.stringify(structuredAnswer), structured: true });
+  assert.match(panel.webview.html, /<h2>프로젝트 구조<\/h2>/);
+  setLanguage('en');
+  try {
+    reader.refreshLanguage();
+    assert.match(panel.webview.html, /<h2>Project structure<\/h2>/);
+    receive({ type: 'copyResponse', id: 'english-copy' });
+    assert.match(copied.at(-1).value.text, /## Project structure/);
+    assert.ok(copied.at(-1).value.text.startsWith(structuredAnswer.summary));
+  } finally {
+    setLanguage('ko');
+  }
   reader.show({ text: '<script>unsafe()</script>' }); assert.ok(!panel.webview.html.includes('<script>unsafe()'));
   reader.dispose(); assert.equal(reader.text, ''); assert.equal(reader.panel, null);
 });
