@@ -8,7 +8,11 @@ An independent VS Code coding agent that uses your signed-in Microsoft 365 Copil
 
 This project is not affiliated with, endorsed by, or supported by Microsoft. You need an eligible Microsoft 365 Copilot account and browser automation to be allowed in your environment. Successful tests with one account and example projects do not establish compatibility with every account, login flow or security policy.
 
-## What's new in 0.17.2
+## What's new in 0.17.3
+
+- Restore new-chat detection on Copilot layouts that use short English or Korean button labels. [Issue #1](https://github.com/jhoon-dev/m365-code-agent/issues/1)
+
+### Included improvements from 0.17.2
 
 - Format conversation history dates and structured answer headings in the selected interface language.
 - Match the English guides and sidebar screenshot to the English interface.
@@ -42,7 +46,7 @@ Code, conversation context and tool results needed for a task are sent to the si
 
 ## Install and connect
 
-1. Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=jhoon-dev.m365-code-agent), or use **Extensions → … → Install from VSIX…** with `m365-code-agent-0.17.2.vsix` from a [GitHub release](https://github.com/jhoon-dev/m365-code-agent/releases).
+1. Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=jhoon-dev.m365-code-agent), or use **Extensions → … → Install from VSIX…** with `m365-code-agent-0.17.3.vsix` from a [GitHub release](https://github.com/jhoon-dev/m365-code-agent/releases).
 2. Open a local project and click the **M365 Agent** icon in the left Activity Bar or the editor title toolbar. The command `M365 Agent: Open` also opens/restores this view in the secondary sidebar.
 3. Click **Connect** below the input. The **M365 Copilot browser** editor tab displays the actual automated Edge page.
 4. Complete your account sign-in and MFA yourself, then open the Copilot chat page. Use **Switch to external browser** if native authentication windows are needed.

@@ -61,6 +61,26 @@ const defaultComposers = [
   '[contenteditable="true"][role="combobox"]',
 ];
 
+function buttonOrLink(scope, name) {
+  return scope.getByRole('button', { name }).or(scope.getByRole('link', { name }));
+}
+
+function shortNewChatControls(frame) {
+  const chatNavigationName =
+    /^(?:(?:Microsoft 365 )?Copilot(?: Chat)?(?: navigation| sidebar)?|(?:Chat|Conversation) (?:navigation|sidebar)|(?:채팅|대화) (?:탐색|사이드바))$/i;
+  const namedNavigation = frame
+    .getByRole('navigation', { name: chatNavigationName })
+    .or(frame.getByRole('complementary', { name: chatNavigationName }));
+  // The Copilot sidebar groups Search, Library and Copilot tools alongside New.
+  const appNavigation = frame
+    .getByRole('navigation')
+    .or(frame.getByRole('complementary'))
+    .filter({ has: frame.getByText(/^(Search|검색)$/i).filter({ visible: true }) })
+    .filter({ has: frame.getByText(/^(Library|라이브러리)$/i).filter({ visible: true }) })
+    .filter({ has: frame.getByText(/^(Agents|Plugins|에이전트|플러그\s?인)$/i).filter({ visible: true }) });
+  return buttonOrLink(namedNavigation.or(appNavigation), /^(New|새로 만들기)$/i).filter({ visible: true });
+}
+
 class CopilotBrowser {
   constructor(options) {
     this.options = options;
@@ -467,6 +487,24 @@ class CopilotBrowser {
           }
         }
       }
+    }
+
+    let shortControl;
+    for (const frame of this.page.frames()) {
+      if (frame.isDetached() || !/^https:\/\/(?:m365|copilot)\.cloud\.microsoft\//i.test(frame.url()))
+        continue;
+      const controls = shortNewChatControls(frame);
+      const count = await controls.count();
+      if (!count) continue;
+      if (shortControl || count > 1) {
+        shortControl = undefined;
+        break;
+      }
+      shortControl = controls;
+    }
+    if (shortControl) {
+      await shortControl.click();
+      return;
     }
     throw new Error(
       t('새 대화 버튼을 찾지 못해 요청을 보내지 않았습니다. 전용 브라우저의 새 채팅 버튼을 확인하세요.'),

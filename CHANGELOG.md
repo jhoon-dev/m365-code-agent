@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.3
+
+- Recognize the short English and Korean new-chat labels in Copilot navigation while retaining support for the existing labels. ([#1](https://github.com/jhoon-dev/m365-code-agent/issues/1))
+
 ## 0.17.2
 
 - Use the extension language for conversation history dates and structured answer headings, including in the wide response editor.

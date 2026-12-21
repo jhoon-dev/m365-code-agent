@@ -35,6 +35,79 @@ test('automatic Edge DOM input and response extraction, without clipboard or ext
   assert.equal(transport.lastSend.stage, 'confirmed');
 });
 
+test('new chat preserves all existing button and link names', async t => {
+  const transport = await browserFixture(t);
+  const { page } = transport;
+  await page.evaluate(() => {
+    const nav = document.createElement('nav');
+    nav.setAttribute('aria-label', 'Copilot navigation');
+    nav.innerHTML = '<button id="shortNew">New</button>';
+    nav.firstElementChild.addEventListener('click', () => { nav.dataset.clicked = 'true'; });
+    document.body.prepend(nav);
+  });
+  for (const [label, tag] of [
+    ['New chat', 'button'],
+    ['New conversation', 'a'],
+    ['새 채팅', 'button'],
+    ['새 대화', 'a'],
+  ]) {
+    await page.evaluate(({ label, tag }) => {
+      document.querySelector('#newChat')?.remove();
+      const control = document.createElement(tag);
+      control.id = 'newChat';
+      if (tag === 'a') control.href = '#chat';
+      control.textContent = label;
+      control.addEventListener('click', event => {
+        event.preventDefault();
+        control.dataset.clicked = 'true';
+      });
+      document.body.prepend(control);
+    }, { label, tag });
+    await transport.newChat();
+    assert.equal(await page.locator('#newChat').getAttribute('data-clicked'), 'true', label);
+  }
+  assert.equal(await page.locator('nav').getAttribute('data-clicked'), null);
+});
+
+test('short new-chat names are limited to the Copilot navigation and must identify one control', async t => {
+  const transport = await browserFixture(t);
+  const { page } = transport;
+  const setNavigation = ({ name, content }) => page.evaluate(({ name, content }) => {
+    document.querySelector('#chatNavigation')?.remove();
+    const nav = document.createElement('nav');
+    nav.id = 'chatNavigation';
+    if (name) nav.setAttribute('aria-label', name);
+    nav.innerHTML = content;
+    document.body.append(nav);
+  }, { name, content });
+  await page.evaluate(() => {
+    const other = document.createElement('nav');
+    other.setAttribute('aria-label', 'Documents');
+    other.innerHTML = '<button>New</button><button>새로 만들기</button><button>Search</button><button>Library</button>';
+    document.body.prepend(other);
+    window.clicked = [];
+    document.addEventListener('click', event => {
+      event.preventDefault();
+      window.clicked.push(event.target.id || 'unrelated');
+    });
+  });
+
+  await setNavigation({
+    name: 'Copilot navigation',
+    content: '<button id="english">New</button><button hidden>New</button>',
+  });
+  await transport.newChat();
+  await setNavigation({
+    content: '<a id="korean" href="#chat">새로 만들기</a><button>검색</button><a href="#library">라이브러리</a><h2>에이전트</h2>',
+  });
+  await transport.newChat();
+  await setNavigation({ name: 'Copilot navigation', content: '<button>New</button><button>새로 만들기</button>' });
+  await assert.rejects(transport.newChat(), /새 대화 버튼을 찾지 못해/);
+  await setNavigation({ name: 'Documents', content: '<button>New</button><button>새로 만들기</button>' });
+  await assert.rejects(transport.newChat(), /새 대화 버튼을 찾지 못해/);
+  assert.deepEqual(await page.evaluate(() => window.clicked), ['english', 'korean']);
+});
+
 test('configured send button works and user draft is not overwritten', async t => {
   const transport = await browserFixture(t, { sendButtonSelector: '#send' });
   await transport.page.locator('textarea').fill('작성 중인 문장');

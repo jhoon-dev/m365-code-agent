@@ -8,7 +8,11 @@
 
 이 확장은 Microsoft가 제공·보증·지원하는 제품이 아닙니다. 사용 가능한 Microsoft 365 Copilot 계정과 브라우저 자동화를 사용할 수 있는 환경이 필요합니다. 특정 계정과 예제 프로젝트에서 연동을 확인했으며, 환경별 로그인·웹 화면·보안 정책의 호환성을 보장하지 않습니다. 자세한 내용은 [실계정 확인 범위](#실계정-확인-범위)를 참고하세요.
 
-## 0.17.2의 주요 변경 사항
+## 0.17.3의 주요 변경 사항
+
+- Copilot 탐색 영역의 새 대화 버튼이 `New` 또는 `새로 만들기`로 표시되는 화면을 지원합니다. [이슈 #1](https://github.com/jhoon-dev/m365-code-agent/issues/1)
+
+### 0.17.2에서 이어지는 개선 사항
 
 - 대화 기록 날짜와 구조화된 답변의 제목을 선택한 화면 언어로 표시합니다.
 - 영문 안내의 메뉴명과 사이드바 스크린샷을 영문 UI에 맞췄습니다.
@@ -42,7 +46,7 @@
 
 ## 설치
 
-1. [확장 마켓](https://marketplace.visualstudio.com/items?itemName=jhoon-dev.m365-code-agent)에서 설치하거나, [배포 페이지](https://github.com/jhoon-dev/m365-code-agent/releases)에서 `m365-code-agent-0.17.2.vsix`를 내려받아 `…` → `VSIX에서 설치…`로 설치합니다.
+1. [확장 마켓](https://marketplace.visualstudio.com/items?itemName=jhoon-dev.m365-code-agent)에서 설치하거나, [배포 페이지](https://github.com/jhoon-dev/m365-code-agent/releases)에서 `m365-code-agent-0.17.3.vsix`를 내려받아 `…` → `VSIX에서 설치…`로 설치합니다.
 2. 프로젝트 폴더를 열고 왼쪽 활동 표시줄의 M365 Agent 아이콘 또는 편집기 상단 도구 모음의 아이콘을 클릭합니다. 명령 팔레트에서 `M365 Agent: 열기`로도 열 수 있습니다.
 3. 입력창 아래 `연결`을 누릅니다. VS Code 편집기 탭에 `M365 Copilot 브라우저`가 열립니다. PC에 설치된 Edge의 실제 자동화 페이지를 이 탭에서 보고 조작합니다.
 4. 이 브라우저 탭에서 **Copilot 계정 로그인과 다단계 인증을 직접** 완료하고 Copilot 대화 화면으로 이동합니다. 마우스·스크롤·입력·한글 입력기를 지원합니다. 별도의 운영체제 인증 창이 필요한 경우 `외부 브라우저로 전환`을 사용하세요.
